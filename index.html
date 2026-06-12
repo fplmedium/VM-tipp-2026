@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>VM-tipp 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef3ef; --surface:#ffffff; --surface-2:#f4f8f5;
+    --line:rgba(20,39,31,.10); --line-strong:rgba(20,39,31,.18);
+    --ink:#15271f; --muted:#5d7268; --muted-2:#8aa094;
+    --gold:#b8860b; --gold-bright:#e7b53e; --gold-deep:#946c09;
+    --turf:#178a55; --turf-bright:#1f9d63; --turf-dim:rgba(23,138,85,.12);
+    --header:#0f2a22; --header-ink:#f2f6f3;
+    --radius:14px;
+    --mono:"Space Mono",ui-monospace,monospace;
+    --disp:"Bricolage Grotesque",system-ui,sans-serif;
+    --ui:"Inter",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:
+      radial-gradient(1100px 520px at 82% -8%, rgba(31,157,99,.10), transparent 60%),
+      radial-gradient(820px 460px at -8% 4%, rgba(231,181,62,.12), transparent 55%),
+      var(--bg);
+    color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:980px;margin:0 auto;padding:0 18px 80px}
+
+  header{position:sticky;top:0;z-index:30;background:var(--header);box-shadow:0 2px 14px rgba(15,42,34,.16)}
+  .head-in{max-width:980px;margin:0 auto;padding:14px 18px;display:flex;align-items:center;gap:14px}
+  .mark{flex:0 0 auto;width:38px;height:38px}
+  .titles{flex:1 1 auto;min-width:0}
+  .kicker{font:600 11px/1 var(--ui);letter-spacing:.22em;text-transform:uppercase;color:var(--gold-bright)}
+  h1{margin:2px 0 0;font:800 26px/1 var(--disp);letter-spacing:-.01em;color:var(--header-ink)}
+  .status{flex:0 0 auto;text-align:right;font-size:11px;color:rgba(242,246,243,.7)}
+  .status .live{display:inline-flex;align-items:center;gap:6px;color:#7fe3b1;font-weight:600}
+  .dot{width:7px;height:7px;border-radius:50%;background:#7fe3b1;box-shadow:0 0 0 0 rgba(127,227,177,.6);animation:pulse 2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(127,227,177,.55)}70%{box-shadow:0 0 0 7px rgba(127,227,177,0)}100%{box-shadow:0 0 0 0 rgba(127,227,177,0)}}
+
+  .flag{display:inline-block;overflow:hidden;border-radius:2px}
+  .flag svg{display:block;width:100%;height:100%}
+  .flag-in{width:18px;height:12px;margin-right:7px;vertical-align:-2px;box-shadow:0 0 0 .5px rgba(20,39,31,.18)}
+  .nat{color:var(--muted);font-weight:400}
+  .flagband{position:relative;height:32px;display:flex;justify-content:center;gap:7px;overflow:hidden;
+    background:linear-gradient(180deg, rgba(15,42,34,.05), transparent)}
+  .flagband::before{content:"";position:absolute;top:4px;left:0;right:0;height:2px;background:var(--line-strong)}
+  .flagband .flag{width:30px;height:20px;margin-top:5px;flex:0 0 auto;box-shadow:0 2px 4px rgba(20,39,31,.22)}
+
+  .tabs{display:flex;gap:6px;margin:22px 0 6px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .tab{appearance:none;background:none;border:0;cursor:pointer;color:var(--muted);
+    font:600 14px/1 var(--ui);padding:12px 14px;border-bottom:2px solid transparent;margin-bottom:-1px}
+  .tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--gold-bright)}
+  .tab:focus-visible{outline:2px solid var(--turf);outline-offset:2px;border-radius:6px}
+
+  .panel{display:none;animation:fade .35s ease both}
+  .panel.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .lede{color:var(--muted);font-size:13.5px;margin:14px 2px 18px;max-width:62ch}
+
+  .board{display:flex;flex-direction:column;gap:8px}
+  .row{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:12px;
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:13px 16px;cursor:pointer;box-shadow:0 1px 2px rgba(20,39,31,.05);
+    transition:transform .15s ease, border-color .15s ease, box-shadow .15s ease}
+  .row:hover{transform:translateY(-1px);border-color:var(--line-strong);box-shadow:0 6px 16px rgba(20,39,31,.08)}
+  .row:focus-visible{outline:2px solid var(--turf);outline-offset:2px}
+  .row.lead{background:linear-gradient(180deg, rgba(231,181,62,.18), var(--surface));border-color:rgba(231,181,62,.55)}
+  .rank{font:700 18px/1 var(--mono);color:var(--muted-2);text-align:center}
+  .row.lead .rank{color:var(--gold)}
+  .medal{font-size:18px;line-height:1}
+  .who{min-width:0}
+  .name{font:600 17px/1.2 var(--ui)}
+  .sub{font-size:11.5px;color:var(--muted);margin-top:3px;display:flex;gap:10px;flex-wrap:wrap}
+  .sub b{color:var(--turf);font-weight:600}
+  .sub .pend{color:var(--muted-2)}
+  .tot{text-align:right;display:flex;align-items:baseline;gap:6px;justify-self:end}
+  .tot .n{font:700 30px/1 var(--mono);letter-spacing:-.02em}
+  .row.lead .tot .n{color:var(--gold)}
+  .tot .p{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+  .chev{grid-column:1/-1;justify-self:center;color:var(--muted-2);font-size:11px;margin-top:2px;letter-spacing:.12em}
+
+  .detail{grid-column:1/-1;margin-top:6px;border-top:1px dashed var(--line);padding-top:12px;display:none}
+  .row.open .detail{display:block;animation:fade .25s ease both}
+  .row.open{cursor:default}
+  .grp-h{font:600 10.5px/1 var(--ui);letter-spacing:.18em;text-transform:uppercase;color:var(--muted-2);margin:10px 2px 8px}
+  .brk{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line)}
+  .brk:last-child{border-bottom:0}
+  .brk .cat{flex:0 0 116px;font-size:12.5px;color:var(--muted)}
+  .brk .ans{flex:1 1 auto;font-size:13.5px;font-weight:500}
+  .brk .ans .extra{color:var(--gold-deep);font-size:11px;font-weight:600;margin-left:6px;border:1px solid rgba(231,181,62,.6);background:rgba(231,181,62,.14);padding:1px 7px;border-radius:20px;white-space:nowrap}
+  .brk .badge{flex:0 0 auto;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:20px}
+  .b-live{background:var(--turf-dim);color:var(--turf)}
+  .b-pend{background:rgba(93,114,104,.14);color:var(--muted)}
+  .b-done{background:rgba(231,181,62,.2);color:var(--gold-deep)}
+  .brk .pts{flex:0 0 46px;text-align:right;font:700 15px/1 var(--mono)}
+  .brk .pts.zero{color:var(--muted-2)}
+
+  .qcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(20,39,31,.05)}
+  .qhead{display:flex;align-items:flex-start;gap:12px;margin-bottom:4px}
+  .qnum{font:700 13px/1 var(--mono);color:var(--gold);flex:0 0 auto;padding-top:3px}
+  .qmeta{flex:1 1 auto}
+  .qtitle{font:800 19px/1.1 var(--disp)}
+  .qdesc{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .qtag{flex:0 0 auto;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:20px;align-self:flex-start}
+  .pin{font-size:11.5px;color:var(--muted-2);margin:10px 0 12px}
+  .pin b{color:var(--turf)}
+  .pranks{display:flex;flex-direction:column;gap:6px}
+  .prow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:9px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line)}
+  .prow.top{background:linear-gradient(90deg, rgba(23,138,85,.12), var(--surface-2));border-color:rgba(23,138,85,.3)}
+  .pl{min-width:0}
+  .pl .pn{font-weight:600;font-size:14px;display:flex;align-items:center}
+  .pl .pw{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .pscore{font:700 16px/1 var(--mono);text-align:right;white-space:nowrap}
+  .pscore .u{font-size:10px;color:var(--muted);font-weight:400;letter-spacing:.06em}
+  .agroup{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .achip{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:13px}
+  .achip .ac-a{font-weight:600;display:flex;align-items:center}
+  .achip .ac-w{color:var(--muted);font-size:11.5px;display:block;margin-top:2px}
+
+  .prize-hero{background:var(--header);color:var(--header-ink);border-radius:var(--radius);padding:26px 22px;text-align:center;box-shadow:0 8px 24px rgba(15,42,34,.20);position:relative;overflow:hidden}
+  .prize-hero::after{content:"";position:absolute;inset:0;background:radial-gradient(420px 200px at 50% -40%, rgba(231,181,62,.25), transparent 70%);pointer-events:none}
+  .prize-hero .pl{font:600 11px/1 var(--ui);letter-spacing:.22em;text-transform:uppercase;color:var(--gold-bright);margin-bottom:12px}
+  .prize-hero .pot{font:700 54px/1 var(--mono);color:var(--gold-bright);letter-spacing:-.02em;position:relative}
+  .prize-hero .psub{font-size:12.5px;color:rgba(242,246,243,.78);margin-top:12px;position:relative}
+  .prize-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  .pcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 16px;text-align:center;box-shadow:0 1px 2px rgba(20,39,31,.05)}
+  .pcard.first{border-color:rgba(231,181,62,.55);background:linear-gradient(180deg,rgba(231,181,62,.16),var(--surface))}
+  .pcard .pmedal{font-size:30px;line-height:1}
+  .pcard .place{font:600 11px/1 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:10px 0 6px}
+  .pcard .amt{font:700 30px/1 var(--mono)}
+  .pcard.first .amt{color:var(--gold)}
+  .preview{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:0 1px 2px rgba(20,39,31,.05)}
+  .preview h3{font:800 16px/1.1 var(--disp);margin:0 0 3px}
+  .preview .ph{font-size:12px;color:var(--muted);margin-bottom:10px}
+  .prew{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line)}
+  .prew:last-child{border-bottom:0}
+  .prew .m{font-size:20px;width:24px;text-align:center}
+  .prew .nm{flex:1;font-weight:600}
+  .prew .pts{font:400 12px/1 var(--mono);color:var(--muted)}
+  .prew .amt{font:700 16px/1 var(--mono);color:var(--gold);min-width:74px;text-align:right}
+  .empty{color:var(--muted);font-size:13px;padding:6px 2px}
+
+  .note{margin-top:26px;padding:16px 18px;border:1px dashed var(--line-strong);border-radius:var(--radius);background:var(--surface);font-size:12.5px;color:var(--muted);box-shadow:0 1px 2px rgba(20,39,31,.04)}
+  .note b{color:var(--ink)}
+  .srcwarn{display:none;margin-top:14px;padding:11px 14px;border:1px solid rgba(231,181,62,.5);background:rgba(231,181,62,.10);border-radius:10px;font-size:12px;color:var(--gold-deep)}
+  .srcwarn.on{display:block}
+
+  @media (max-width:560px){
+    h1{font-size:22px}
+    .row{grid-template-columns:34px 1fr auto;padding:12px}
+    .tot .n{font-size:25px}
+    .brk{flex-wrap:wrap}
+    .brk .cat{flex-basis:100%}
+    .brk .pts{flex-basis:auto;margin-left:auto}
+    .head-in{padding:12px 16px}
+    .status{display:none}
+    .prize-hero .pot{font-size:44px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="head-in">
+    <svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+      <path d="M10 6h20v6a10 10 0 0 1-20 0V6Z" fill="var(--gold-bright)"/>
+      <path d="M30 8h4a5 5 0 0 1-5 5M10 8H6a5 5 0 0 0 5 5" stroke="var(--gold)" stroke-width="2" fill="none"/>
+      <rect x="17" y="22" width="6" height="6" fill="var(--gold)"/>
+      <rect x="13" y="30" width="14" height="4" rx="1.5" fill="var(--gold-bright)"/>
+    </svg>
+    <div class="titles"><div class="kicker">Tippekonkurranse</div><h1>VM-tipp 2026</h1></div>
+    <div class="status"><div class="live"><span class="dot"></span> Live</div><div id="statusLine">Laster …</div></div>
+  </div>
+</header>
+<div class="flagband" id="flagband" aria-hidden="true"></div>
+
+<div class="wrap">
+  <div class="tabs" role="tablist">
+    <button class="tab" id="t-board" role="tab" aria-selected="true" aria-controls="p-board">Tabellen</button>
+    <button class="tab" id="t-q" role="tab" aria-selected="false" aria-controls="p-q">Spørsmålene</button>
+    <button class="tab" id="t-prize" role="tab" aria-selected="false" aria-controls="p-prize">Premier</button>
+  </div>
+
+  <section class="panel on" id="p-board" role="tabpanel" aria-labelledby="t-board">
+    <p class="lede">Stillingen akkurat nå. Spillerøvelsene (måltjuv, servitør, urokråke) gir poeng fortløpende. Lag- og prisøvelsene er låst til turneringen er avgjort. Trykk på en rad for å se hvor poengene kommer fra.</p>
+    <div class="board" id="board"></div>
+  </section>
+
+  <section class="panel" id="p-q" role="tabpanel" aria-labelledby="t-q">
+    <p class="lede">Alle svar, øvelse for øvelse. For spillerøvelsene ser du hvem som leder akkurat nå. Lagøvelsene viser hva folk har gjettet – fasiten kommer når turneringen er avgjort.</p>
+    <div id="questions"></div>
+  </section>
+
+  <section class="panel" id="p-prize" role="tabpanel" aria-labelledby="t-prize">
+    <p class="lede">Innskudd 300 kr per spiller. Vinneren stikker av med 3000 kr, andreplassen får 900 kr. Forhåndsvisningen nederst oppdateres live, men pengene deles ikke ut før turneringen er ferdigspilt.</p>
+    <div id="prizes"></div>
+  </section>
+
+  <div class="srcwarn" id="srcwarn">Fant ikke <b>data.json</b> – viser innebygd reservedata. Legg <b>data.json</b> i samme mappe som siden for at live-oppdatering skal virke.</div>
+
+  <div class="note">
+    <b>Live-oppdatering.</b> Siden henter <b>data.json</b> automatisk hvert minutt. Etter en kampdag leser du av tallene på FotMob, oppdaterer <b>data.json</b> (spillertall + fasit) og laster den opp på nytt – alle åpne sider oppdaterer seg av seg selv.
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   KONFIG + LOGIKK  (endres sjelden – ligger i selve siden)
+   ============================================================ */
+const REFRESH_MS = 60000;   // hent data.json på nytt hvert minutt
+
+const CATS = {
+  vinneren:     {label:"Vinneren",     grp:"Lagøvelser",  pts:3, live:false},
+  angrepslaget: {label:"Angrepslaget", grp:"Lagøvelser",  pts:2, live:false},
+  forsvarslaget:{label:"Forsvarslaget",grp:"Lagøvelser",  pts:2, live:false},
+  underdogen:   {label:"Underdogen",   grp:"Lagøvelser",  pts:2, live:false},
+  afrikaneren:  {label:"Afrikaneren",  grp:"Lagøvelser",  pts:2, live:false},
+  vikingen:     {label:"Vikingen",     grp:"Lagøvelser",  pts:2, live:false},
+  maltjuven:    {label:"Måltjuven",    grp:"Spillerøvelser", live:true, players:true, kind:"goals"},
+  servitoren:   {label:"Servitøren",   grp:"Spillerøvelser", live:true, players:true, kind:"assists"},
+  urokraka:     {label:"Urokråka",     grp:"Spillerøvelser", live:true, players:true, kind:"cards"},
+  giganten:     {label:"Giganten",     grp:"Prisøvelser", pts:2, live:false, players:true}
+};
+const CAT_ORDER = ["vinneren","angrepslaget","forsvarslaget","underdogen","afrikaneren","vikingen","maltjuven","servitoren","urokraka","giganten"];
+const QDESC = {
+  vinneren:"Hvilket lag vinner turneringen?", angrepslaget:"Hvilket lag scorer flest mål?",
+  forsvarslaget:"Hvilket lag slipper inn færrest mål?", underdogen:"Hvilket lag utenom «The Big 9» kommer lengst?",
+  afrikaneren:"Hvilket afrikansk lag kommer lengst?", vikingen:"Hvor langt kommer Norge?",
+  maltjuven:"Velg én måltjuv — 1 poeng per mål.", servitoren:"Velg én servitør — 1 poeng per assist.",
+  urokraka:"Velg én kortsanker — 1 poeng per gult, 2 per rødt.", giganten:"Hvem kåres til turneringens beste spiller?"
+};
+const TEAMS = {
+  "Argentina":"ARG","Frankrike":"FRA","Spania":"ESP","England":"ENG","Portugal":"POR",
+  "Nederland":"NED","Equador":"EQU","Colombia":"COL","Marokko":"MAR","Norge":"NOR",
+  "Tunisia":"TUN","Japan":"JPN","Egypt":"EGY"
+};
+const FLAGS = {
+  FRA:`<rect width="30" height="20" fill="#fff"/><rect width="10" height="20" fill="#002395"/><rect x="20" width="10" height="20" fill="#ED2939"/>`,
+  ENG:`<rect width="30" height="20" fill="#fff"/><rect x="13" width="4" height="20" fill="#CE1124"/><rect y="8" width="30" height="4" fill="#CE1124"/>`,
+  ESP:`<rect width="30" height="20" fill="#AA151B"/><rect y="5" width="30" height="10" fill="#F1BF00"/>`,
+  POR:`<rect width="30" height="20" fill="#FF0000"/><rect width="12" height="20" fill="#006600"/><circle cx="12" cy="10" r="2.4" fill="#FFD000" stroke="#fff" stroke-width=".5"/>`,
+  NED:`<rect width="30" height="20" fill="#fff"/><rect width="30" height="6.67" fill="#AE1C28"/><rect y="13.33" width="30" height="6.67" fill="#21468B"/>`,
+  GER:`<rect width="30" height="6.67" fill="#000"/><rect y="6.67" width="30" height="6.67" fill="#DD0000"/><rect y="13.33" width="30" height="6.67" fill="#FFCE00"/>`,
+  MEX:`<rect width="30" height="20" fill="#fff"/><rect width="10" height="20" fill="#006847"/><rect x="20" width="10" height="20" fill="#CE1126"/>`,
+  NOR:`<rect width="30" height="20" fill="#BA0C2F"/><rect x="8" width="6" height="20" fill="#fff"/><rect y="7" width="30" height="6" fill="#fff"/><rect x="9.5" width="3" height="20" fill="#00205B"/><rect y="8.5" width="30" height="3" fill="#00205B"/>`,
+  ARG:`<rect width="30" height="20" fill="#fff"/><rect width="30" height="6.67" fill="#74ACDF"/><rect y="13.33" width="30" height="6.67" fill="#74ACDF"/><circle cx="15" cy="10" r="2.1" fill="#F6B40E"/>`,
+  BRA:`<rect width="30" height="20" fill="#009C3B"/><polygon points="15,3 27,10 15,17 3,10" fill="#FFDF00"/><circle cx="15" cy="10" r="3.3" fill="#002776"/>`,
+  EQU:`<rect width="30" height="20" fill="#FFDD00"/><rect y="10" width="30" height="5" fill="#034EA2"/><rect y="15" width="30" height="5" fill="#ED1C24"/>`,
+  COL:`<rect width="30" height="20" fill="#FCD116"/><rect y="10" width="30" height="5" fill="#003893"/><rect y="15" width="30" height="5" fill="#CE1126"/>`,
+  JPN:`<rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="5" fill="#BC002D"/>`,
+  MAR:`<rect width="30" height="20" fill="#C1272D"/><polygon points="15,5 16.18,8.38 19.76,8.45 16.9,10.62 17.94,14.05 15,12 12.06,14.05 13.1,10.62 10.24,8.45 13.82,8.38" fill="none" stroke="#006233" stroke-width="1"/>`,
+  TUN:`<rect width="30" height="20" fill="#E70013"/><circle cx="15" cy="10" r="4.5" fill="#fff"/><circle cx="16.4" cy="10" r="3.6" fill="#E70013"/>`,
+  EGY:`<rect width="30" height="6.67" fill="#CE1126"/><rect y="6.67" width="30" height="6.67" fill="#fff"/><rect y="13.33" width="30" height="6.67" fill="#000"/><circle cx="15" cy="10" r="1.6" fill="#C09300"/>`
+};
+function flagSvg(code){ return `<svg viewBox="0 0 30 20" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">${FLAGS[code]||'<rect width="30" height="20" fill="#cdd8d2"/>'}</svg>`; }
+function flag(code,cls){ return `<span class="flag ${cls||""}">${flagSvg(code)}</span>`; }
+function pLabel(short){ const p=PLAYERS[short]; if(!p) return short;
+  return `${flag(p.nat,"flag-in")}${p.full} <span class="nat">(${p.nat})</span>`; }
+function ansLabel(cat,val){ const c=CATS[cat];
+  if(c.players) return pLabel(val);
+  const code=(cat==="vikingen")?"NOR":TEAMS[val];
+  return (code?flag(code,"flag-in"):"")+val; }
+
+function playerPoints(name,kind){ const p=PLAYERS[name]; if(!p) return 0;
+  if(kind==="goals") return p.goals; if(kind==="assists") return p.assists;
+  if(kind==="cards") return p.yel+p.red*2; return 0; }
+function score(person,cat){ const c=CATS[cat], ans=person.a[cat]||[];
+  if(c.live){ let pts=0; ans.forEach(n=>pts+=playerPoints(n,c.kind)); return {pts,status:"live"}; }
+  const f=RESULTS[cat]; if(f==null) return {pts:0,status:"pending"};
+  return {pts:ans.some(x=>x===f)?c.pts:0,status:"done"}; }
+function totals(person){ let live=0,locked=0;
+  CAT_ORDER.forEach(cat=>{ const s=score(person,cat); if(s.status==="live") live+=s.pts; else locked+=s.pts; });
+  return {live,locked,total:live+locked}; }
+function standings(){ return PEOPLE.map(p=>({p,t:totals(p)}))
+  .sort((a,b)=>b.t.total-a.t.total||a.p.name.localeCompare(b.p.name,"nb")); }
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+const MEDAL=["🥇","🥈","🥉"];
+(function flagband(){
+  const order=["ARG","FRA","ESP","ENG","BRA","POR","NOR","NED","GER","MEX","JPN","MAR","EQU","COL"];
+  let h=""; for(let i=0;i<90;i++) h+=flag(order[i%order.length],"flag");
+  document.getElementById("flagband").innerHTML=h;
+})();
+
+function buildBoard(openName){
+  const rows=standings(), board=document.getElementById("board"); board.innerHTML="";
+  rows.forEach((r,i)=>{
+    const lead=i===0&&r.t.total>0;
+    const el=document.createElement("div");
+    el.className="row"+(lead?" lead":"")+(r.p.name===openName?" open":"");
+    el.tabIndex=0; el.setAttribute("role","button");
+    el.innerHTML=`
+      <div class="rank">${i<3&&r.t.total>0?`<span class="medal">${MEDAL[i]}</span>`:(i+1)}</div>
+      <div class="who"><div class="name">${r.p.name}</div>
+        <div class="sub"><b>${r.t.live} live</b><span class="pend">+ ${r.t.locked} avgjort</span></div></div>
+      <div class="tot"><span class="n">${r.t.total}</span><span class="p">poeng</span></div>
+      <div class="chev">VIS POENG ▾</div>
+      <div class="detail">${breakdown(r.p)}</div>`;
+    el.addEventListener("click",()=>toggle(el));
+    el.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle(el);} });
+    board.appendChild(el);
+  });
+}
+function toggle(el){ const open=el.classList.contains("open");
+  document.querySelectorAll(".row.open").forEach(r=>r.classList.remove("open"));
+  if(!open) el.classList.add("open"); }
+function breakdown(person){ let html="",lastGrp="";
+  CAT_ORDER.forEach(cat=>{ const c=CATS[cat],s=score(person,cat),ans=person.a[cat]||[];
+    if(c.grp!==lastGrp){ html+=`<div class="grp-h">${c.grp}</div>`; lastGrp=c.grp; }
+    const extra=ans.length>1?` <span class="extra">+ gardereren</span>`:"";
+    const ansTxt=ans.map(a=>ansLabel(cat,a)).join(", ");
+    let badge,bcls;
+    if(s.status==="live"){badge="Live";bcls="b-live";}
+    else if(s.status==="done"){badge="Avgjort";bcls="b-done";}
+    else {badge="Venter";bcls="b-pend";}
+    html+=`<div class="brk"><span class="cat">${c.label}</span>
+      <span class="ans">${ansTxt}${extra}</span>
+      <span class="badge ${bcls}">${badge}</span>
+      <span class="pts ${s.pts===0?'zero':''}">${s.pts}</span></div>`; });
+  return html; }
+
+function buildQuestions(){ const box=document.getElementById("questions"); box.innerHTML="";
+  CAT_ORDER.forEach((cat,idx)=>{ const c=CATS[cat];
+    const tag=c.live?`<span class="qtag b-live">Live</span>`
+      :(RESULTS[cat]!=null?`<span class="qtag b-done">Avgjort</span>`:`<span class="qtag b-pend">Venter</span>`);
+    const body=c.live?liveCategory(cat):pendingCategory(cat);
+    const card=document.createElement("div"); card.className="qcard";
+    card.innerHTML=`<div class="qhead"><span class="qnum">${String(idx+1).padStart(2,"0")}</span>
+      <div class="qmeta"><div class="qtitle">${c.label}</div><div class="qdesc">${QDESC[cat]}</div></div>${tag}</div>${body}`;
+    box.appendChild(card); }); }
+const UNIT={goals:"mål",assists:"assist",cards:"poeng"};
+function liveCategory(cat){ const c=CATS[cat],picks={};
+  PEOPLE.forEach(p=>(p.a[cat]||[]).forEach(pl=>{(picks[pl]=picks[pl]||[]).push(p.name);}));
+  const rows=Object.keys(picks).map(pl=>({pl,who:picks[pl],val:playerPoints(pl,c.kind),
+    full:(PLAYERS[pl]||{}).full||pl,nat:(PLAYERS[pl]||{}).nat||""}))
+    .sort((a,b)=>b.val-a.val||a.full.localeCompare(b.full,"nb"));
+  const top=rows.length?rows[0].val:0; let inner=`<div class="pranks">`;
+  rows.forEach(r=>{ const isTop=r.val>0&&r.val===top;
+    inner+=`<div class="prow ${isTop?'top':''}"><div class="pl">
+      <div class="pn">${flag(r.nat,"flag-in")}${r.full} <span class="nat" style="margin-left:5px">(${r.nat})</span></div>
+      <div class="pw">${r.who.join(", ")}</div></div>
+      <div class="pscore">${r.val} <span class="u">${UNIT[c.kind]}</span></div></div>`; });
+  return inner+`</div>`; }
+function pendingCategory(cat){ const c=CATS[cat],fasit=RESULTS[cat],g={};
+  PEOPLE.forEach(p=>(p.a[cat]||[]).forEach(ans=>{(g[ans]=g[ans]||[]).push(p.name);}));
+  const keys=Object.keys(g).sort((a,b)=>g[b].length-g[a].length);
+  const chips=keys.map(k=>{ const hit=fasit!=null&&k===fasit; const label=ansLabel(cat,k);
+    return `<div class="achip" style="${hit?'border-color:var(--gold-bright);background:rgba(231,181,62,.12)':''}">
+      <span class="ac-a">${label}${hit?' ✓':''}</span><span class="ac-w">${g[k].join(", ")}</span></div>`; }).join("");
+  const pin=fasit!=null
+    ? `<div class="pin">Fasit: <b style="color:var(--gold-deep)">${ansLabel(cat,fasit)}</b> — poeng delt ut.</div>`
+    : `<div class="pin">Poeng deles ut når øvelsen er avgjort.</div>`;
+  return pin+`<div class="agroup">${chips}</div>`; }
+
+function buildPrizes(){ const n=PEOPLE.length,pot=n*BUYIN,rows=standings();
+  const fmt=x=>x.toLocaleString("nb-NO")+" kr";
+  let html=`
+    <div class="prize-hero"><div class="pl">Premiepott</div><div class="pot">${fmt(pot)}</div>
+      <div class="psub">${n} spillere × ${BUYIN} kr innskudd</div></div>
+    <div class="prize-grid">
+      <div class="pcard first"><div class="pmedal">🥇</div><div class="place">1. plass</div><div class="amt">${fmt(PRIZES[0])}</div></div>
+      <div class="pcard"><div class="pmedal">🥈</div><div class="place">2. plass</div><div class="amt">${fmt(PRIZES[1])}</div></div>
+    </div>
+    <div class="preview"><h3>Slik ligger det an nå</h3>
+      <div class="ph">Foreløpig – oppdateres live, gjøres opp når VM er ferdig.</div>`;
+  if(!rows.length || rows[0].t.total===0){
+    html+=`<div class="empty">Ingen poeng delt ut ennå – står likt til første mål faller.</div>`;
+  } else {
+    for(let i=0;i<PRIZES.length&&i<rows.length;i++){ const r=rows[i],prize=PRIZES[i];
+      html+=`<div class="prew"><span class="m">${MEDAL[i]}</span><span class="nm">${r.p.name}</span>
+        <span class="pts">${r.t.total} p</span><span class="amt">${fmt(prize)}</span></div>`; }
+  }
+  html+=`</div>`; document.getElementById("prizes").innerHTML=html; }
+
+function renderAll(){
+  document.getElementById("statusLine").textContent = META.phase + " · " + META.updated;
+  const openName = document.querySelector(".row.open .name")?.textContent || null;
+  buildBoard(openName); buildQuestions(); buildPrizes();
+}
+
+/* tabs */
+function selectTab(which){ const map={board:["t-board","p-board"],q:["t-q","p-q"],prize:["t-prize","p-prize"]};
+  for(const k in map){ const on=k===which;
+    document.getElementById(map[k][0]).setAttribute("aria-selected",on);
+    document.getElementById(map[k][1]).classList.toggle("on",on); } }
+document.getElementById("t-board").addEventListener("click",()=>selectTab("board"));
+document.getElementById("t-q").addEventListener("click",()=>selectTab("q"));
+document.getElementById("t-prize").addEventListener("click",()=>selectTab("prize"));
+
+/* ============================================================
+   DATA-LASTING  (henter data.json, auto-oppdaterer)
+   ============================================================ */
+let META={updated:"—",phase:""}, BUYIN=300, PRIZES=[3000,900], PLAYERS={}, RESULTS={}, PEOPLE=[];
+
+/* Innebygd reservedata: brukes bare hvis data.json ikke kan hentes
+   (f.eks. hvis du åpner fila lokalt uten webserver).               */
+const FALLBACK = {
+  "meta":{"updated":"Venter på første tall","phase":"Gruppespill"},
+  "buyin":300,"prizes":[3000,900],
+  "players":{
+    "Mbappé":{"full":"Kylian Mbappé","nat":"FRA","goals":0,"assists":0,"yel":0,"red":0},
+    "Kane":{"full":"Harry Kane","nat":"ENG","goals":0,"assists":0,"yel":0,"red":0},
+    "Julián Alvarez":{"full":"Julián Alvarez","nat":"ARG","goals":0,"assists":0,"yel":0,"red":0},
+    "Haaland":{"full":"Erling Haaland","nat":"NOR","goals":0,"assists":0,"yel":0,"red":0},
+    "Dembélé":{"full":"Ousmane Dembélé","nat":"FRA","goals":0,"assists":0,"yel":0,"red":0},
+    "Oyarzabal":{"full":"Mikel Oyarzabal","nat":"ESP","goals":0,"assists":0,"yel":0,"red":0},
+    "Olise":{"full":"Michael Olise","nat":"FRA","goals":0,"assists":0,"yel":0,"red":0},
+    "Bruno Fernandes":{"full":"Bruno Fernandes","nat":"POR","goals":0,"assists":0,"yel":0,"red":0},
+    "Yamal":{"full":"Lamine Yamal","nat":"ESP","goals":0,"assists":0,"yel":0,"red":0},
+    "Bruno Guimarães":{"full":"Bruno Guimarães","nat":"BRA","goals":0,"assists":0,"yel":0,"red":0},
+    "Enzo Fernández":{"full":"Enzo Fernández","nat":"ARG","goals":0,"assists":0,"yel":0,"red":0},
+    "Romero":{"full":"Christian Romero","nat":"ARG","goals":0,"assists":0,"yel":0,"red":0},
+    "Gabriel":{"full":"Gabriel Magalhães","nat":"BRA","goals":0,"assists":0,"yel":0,"red":0},
+    "Casemiro":{"full":"Casemiro","nat":"BRA","goals":0,"assists":0,"yel":0,"red":0},
+    "Edson Álvarez":{"full":"Edson Álvarez","nat":"MEX","goals":0,"assists":0,"yel":0,"red":0},
+    "Caicedo":{"full":"Moisés Caicedo","nat":"EQU","goals":0,"assists":0,"yel":0,"red":0},
+    "Messi":{"full":"Lionel Messi","nat":"ARG","goals":0,"assists":0,"yel":0,"red":0},
+    "Bellingham":{"full":"Jude Bellingham","nat":"ENG","goals":0,"assists":0,"yel":0,"red":0}
+  },
+  "results":{"vinneren":null,"angrepslaget":null,"forsvarslaget":null,"underdogen":null,"afrikaneren":null,"vikingen":null,"giganten":null},
+  "people":[
+    {"name":"Simon","a":{"vinneren":["Argentina"],"angrepslaget":["Frankrike"],"forsvarslaget":["Equador"],"underdogen":["Colombia"],"afrikaneren":["Marokko"],"vikingen":["1/8-finale"],"maltjuven":["Mbappé","Kane"],"servitoren":["Olise"],"urokraka":["Bruno Guimarães"],"giganten":["Messi"]}},
+    {"name":"Jonas","a":{"vinneren":["Argentina"],"angrepslaget":["Frankrike"],"forsvarslaget":["Equador"],"underdogen":["Equador"],"afrikaneren":["Marokko"],"vikingen":["1/16-finale"],"maltjuven":["Julián Alvarez","Mbappé"],"servitoren":["Bruno Fernandes"],"urokraka":["Enzo Fernández"],"giganten":["Mbappé"]}},
+    {"name":"Thomas","a":{"vinneren":["Frankrike"],"angrepslaget":["England"],"forsvarslaget":["Frankrike"],"underdogen":["Marokko"],"afrikaneren":["Marokko"],"vikingen":["1/8-finale"],"maltjuven":["Mbappé","Kane"],"servitoren":["Bruno Fernandes"],"urokraka":["Romero"],"giganten":["Bellingham"]}},
+    {"name":"Aron","a":{"vinneren":["Frankrike","Portugal"],"angrepslaget":["Frankrike"],"forsvarslaget":["Nederland"],"underdogen":["Norge"],"afrikaneren":["Marokko"],"vikingen":["1/4-finale"],"maltjuven":["Mbappé"],"servitoren":["Bruno Fernandes"],"urokraka":["Gabriel"],"giganten":["Dembélé"]}},
+    {"name":"Jørgen","a":{"vinneren":["Frankrike"],"angrepslaget":["Frankrike"],"forsvarslaget":["Argentina"],"underdogen":["Marokko"],"afrikaneren":["Marokko"],"vikingen":["1/4-finale"],"maltjuven":["Mbappé","Haaland"],"servitoren":["Dembélé"],"urokraka":["Romero"],"giganten":["Mbappé"]}},
+    {"name":"Paul","a":{"vinneren":["Frankrike"],"angrepslaget":["Frankrike"],"forsvarslaget":["Frankrike"],"underdogen":["Marokko"],"afrikaneren":["Marokko"],"vikingen":["1/4-finale"],"maltjuven":["Mbappé","Dembélé"],"servitoren":["Yamal"],"urokraka":["Romero"],"giganten":["Yamal"]}},
+    {"name":"Thor","a":{"vinneren":["Portugal"],"angrepslaget":["Spania"],"forsvarslaget":["England"],"underdogen":["Marokko"],"afrikaneren":["Marokko"],"vikingen":["1/4-finale"],"maltjuven":["Mbappé","Kane"],"servitoren":["Bruno Fernandes"],"urokraka":["Casemiro"],"giganten":["Mbappé"]}},
+    {"name":"Ola","a":{"vinneren":["Frankrike"],"angrepslaget":["Spania"],"forsvarslaget":["England"],"underdogen":["Marokko"],"afrikaneren":["Marokko"],"vikingen":["1/8-finale"],"maltjuven":["Mbappé"],"servitoren":["Bruno Fernandes","Yamal"],"urokraka":["Enzo Fernández"],"giganten":["Mbappé"]}},
+    {"name":"Eirik","a":{"vinneren":["Spania"],"angrepslaget":["Spania"],"forsvarslaget":["Tunisia"],"underdogen":["Norge"],"afrikaneren":["Marokko"],"vikingen":["1/8-finale"],"maltjuven":["Oyarzabal","Kane"],"servitoren":["Yamal"],"urokraka":["Edson Álvarez"],"giganten":["Yamal"]}},
+    {"name":"Marius","a":{"vinneren":["Argentina","Frankrike"],"angrepslaget":["Frankrike"],"forsvarslaget":["Japan"],"underdogen":["Norge"],"afrikaneren":["Marokko"],"vikingen":["1/8-finale"],"maltjuven":["Mbappé"],"servitoren":["Olise"],"urokraka":["Romero"],"giganten":["Messi"]}},
+    {"name":"William","a":{"vinneren":["Spania"],"angrepslaget":["Portugal"],"forsvarslaget":["Equador"],"underdogen":["Colombia"],"afrikaneren":["Marokko"],"vikingen":["1/16-finale"],"maltjuven":["Mbappé","Kane"],"servitoren":["Bruno Fernandes"],"urokraka":["Romero"],"giganten":["Yamal"]}},
+    {"name":"Herman","a":{"vinneren":["Spania"],"angrepslaget":["Spania"],"forsvarslaget":["Equador"],"underdogen":["Norge"],"afrikaneren":["Marokko"],"vikingen":["1/4-finale"],"maltjuven":["Mbappé","Kane"],"servitoren":["Bruno Fernandes"],"urokraka":["Caicedo"],"giganten":["Yamal"]}},
+    {"name":"Mathias","a":{"vinneren":["Spania"],"angrepslaget":["Spania"],"forsvarslaget":["Egypt"],"underdogen":["Marokko"],"afrikaneren":["Marokko"],"vikingen":["1/8-finale"],"maltjuven":["Mbappé","Kane"],"servitoren":["Bruno Fernandes"],"urokraka":["Romero"],"giganten":["Yamal"]}}
+  ]
+};
+
+function applyData(d){
+  META    = d.meta    || {updated:"—",phase:""};
+  BUYIN   = (typeof d.buyin==="number") ? d.buyin : 300;
+  PRIZES  = Array.isArray(d.prizes) ? d.prizes : [3000,900];
+  PLAYERS = d.players || {};
+  RESULTS = d.results || {};
+  PEOPLE  = d.people  || [];
+}
+
+let RAW=null;
+async function load(){
+  let d, ok=true;
+  try{
+    const res = await fetch("data.json?t="+Date.now(), {cache:"no-store"});
+    if(!res.ok) throw new Error("http "+res.status);
+    d = await res.json();
+  }catch(e){ d = FALLBACK; ok=false; }
+  document.getElementById("srcwarn").classList.toggle("on", !ok);
+  const str = JSON.stringify(d);
+  if(str===RAW) return;          // ingen endring → ikke forstyrr leseren
+  RAW = str;
+  applyData(d);
+  renderAll();
+}
+
+load();
+setInterval(load, REFRESH_MS);
+</script>
+</body>
+</html>

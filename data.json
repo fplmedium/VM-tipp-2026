@@ -1,0 +1,52 @@
+{
+  "meta": { "updated": "Venter på første tall", "phase": "Gruppespill" },
+  "buyin": 300,
+  "prizes": [3000, 900],
+
+  "players": {
+    "Mbappé":          {"full":"Kylian Mbappé",     "nat":"FRA", "goals":0, "assists":0, "yel":0, "red":0},
+    "Kane":            {"full":"Harry Kane",         "nat":"ENG", "goals":0, "assists":0, "yel":0, "red":0},
+    "Julián Alvarez":  {"full":"Julián Alvarez",     "nat":"ARG", "goals":0, "assists":0, "yel":0, "red":0},
+    "Haaland":         {"full":"Erling Haaland",     "nat":"NOR", "goals":0, "assists":0, "yel":0, "red":0},
+    "Dembélé":         {"full":"Ousmane Dembélé",    "nat":"FRA", "goals":0, "assists":0, "yel":0, "red":0},
+    "Oyarzabal":       {"full":"Mikel Oyarzabal",    "nat":"ESP", "goals":0, "assists":0, "yel":0, "red":0},
+    "Olise":           {"full":"Michael Olise",      "nat":"FRA", "goals":0, "assists":0, "yel":0, "red":0},
+    "Bruno Fernandes": {"full":"Bruno Fernandes",    "nat":"POR", "goals":0, "assists":0, "yel":0, "red":0},
+    "Yamal":           {"full":"Lamine Yamal",       "nat":"ESP", "goals":0, "assists":0, "yel":0, "red":0},
+    "Bruno Guimarães": {"full":"Bruno Guimarães",    "nat":"BRA", "goals":0, "assists":0, "yel":0, "red":0},
+    "Enzo Fernández":  {"full":"Enzo Fernández",     "nat":"ARG", "goals":0, "assists":0, "yel":0, "red":0},
+    "Romero":          {"full":"Christian Romero",   "nat":"ARG", "goals":0, "assists":0, "yel":0, "red":0},
+    "Gabriel":         {"full":"Gabriel Magalhães",  "nat":"BRA", "goals":0, "assists":0, "yel":0, "red":0},
+    "Casemiro":        {"full":"Casemiro",           "nat":"BRA", "goals":0, "assists":0, "yel":0, "red":0},
+    "Edson Álvarez":   {"full":"Edson Álvarez",      "nat":"MEX", "goals":0, "assists":0, "yel":0, "red":0},
+    "Caicedo":         {"full":"Moisés Caicedo",     "nat":"EQU", "goals":0, "assists":0, "yel":0, "red":0},
+    "Messi":           {"full":"Lionel Messi",       "nat":"ARG", "goals":0, "assists":0, "yel":0, "red":0},
+    "Bellingham":      {"full":"Jude Bellingham",    "nat":"ENG", "goals":0, "assists":0, "yel":0, "red":0}
+  },
+
+  "results": {
+    "vinneren": null,
+    "angrepslaget": null,
+    "forsvarslaget": null,
+    "underdogen": null,
+    "afrikaneren": null,
+    "vikingen": null,
+    "giganten": null
+  },
+
+  "people": [
+    {"name":"Simon",   "a":{"vinneren":["Argentina"], "angrepslaget":["Frankrike"], "forsvarslaget":["Equador"], "underdogen":["Colombia"], "afrikaneren":["Marokko"], "vikingen":["1/8-finale"], "maltjuven":["Mbappé","Kane"], "servitoren":["Olise"], "urokraka":["Bruno Guimarães"], "giganten":["Messi"]}},
+    {"name":"Jonas",   "a":{"vinneren":["Argentina"], "angrepslaget":["Frankrike"], "forsvarslaget":["Equador"], "underdogen":["Equador"], "afrikaneren":["Marokko"], "vikingen":["1/16-finale"], "maltjuven":["Julián Alvarez","Mbappé"], "servitoren":["Bruno Fernandes"], "urokraka":["Enzo Fernández"], "giganten":["Mbappé"]}},
+    {"name":"Thomas",  "a":{"vinneren":["Frankrike"], "angrepslaget":["England"], "forsvarslaget":["Frankrike"], "underdogen":["Marokko"], "afrikaneren":["Marokko"], "vikingen":["1/8-finale"], "maltjuven":["Mbappé","Kane"], "servitoren":["Bruno Fernandes"], "urokraka":["Romero"], "giganten":["Bellingham"]}},
+    {"name":"Aron",    "a":{"vinneren":["Frankrike","Portugal"], "angrepslaget":["Frankrike"], "forsvarslaget":["Nederland"], "underdogen":["Norge"], "afrikaneren":["Marokko"], "vikingen":["1/4-finale"], "maltjuven":["Mbappé"], "servitoren":["Bruno Fernandes"], "urokraka":["Gabriel"], "giganten":["Dembélé"]}},
+    {"name":"Jørgen",  "a":{"vinneren":["Frankrike"], "angrepslaget":["Frankrike"], "forsvarslaget":["Argentina"], "underdogen":["Marokko"], "afrikaneren":["Marokko"], "vikingen":["1/4-finale"], "maltjuven":["Mbappé","Haaland"], "servitoren":["Dembélé"], "urokraka":["Romero"], "giganten":["Mbappé"]}},
+    {"name":"Paul",    "a":{"vinneren":["Frankrike"], "angrepslaget":["Frankrike"], "forsvarslaget":["Frankrike"], "underdogen":["Marokko"], "afrikaneren":["Marokko"], "vikingen":["1/4-finale"], "maltjuven":["Mbappé","Dembélé"], "servitoren":["Yamal"], "urokraka":["Romero"], "giganten":["Yamal"]}},
+    {"name":"Thor",    "a":{"vinneren":["Portugal"], "angrepslaget":["Spania"], "forsvarslaget":["England"], "underdogen":["Marokko"], "afrikaneren":["Marokko"], "vikingen":["1/4-finale"], "maltjuven":["Mbappé","Kane"], "servitoren":["Bruno Fernandes"], "urokraka":["Casemiro"], "giganten":["Mbappé"]}},
+    {"name":"Ola",     "a":{"vinneren":["Frankrike"], "angrepslaget":["Spania"], "forsvarslaget":["England"], "underdogen":["Marokko"], "afrikaneren":["Marokko"], "vikingen":["1/8-finale"], "maltjuven":["Mbappé"], "servitoren":["Bruno Fernandes","Yamal"], "urokraka":["Enzo Fernández"], "giganten":["Mbappé"]}},
+    {"name":"Eirik",   "a":{"vinneren":["Spania"], "angrepslaget":["Spania"], "forsvarslaget":["Tunisia"], "underdogen":["Norge"], "afrikaneren":["Marokko"], "vikingen":["1/8-finale"], "maltjuven":["Oyarzabal","Kane"], "servitoren":["Yamal"], "urokraka":["Edson Álvarez"], "giganten":["Yamal"]}},
+    {"name":"Marius",  "a":{"vinneren":["Argentina","Frankrike"], "angrepslaget":["Frankrike"], "forsvarslaget":["Japan"], "underdogen":["Norge"], "afrikaneren":["Marokko"], "vikingen":["1/8-finale"], "maltjuven":["Mbappé"], "servitoren":["Olise"], "urokraka":["Romero"], "giganten":["Messi"]}},
+    {"name":"William", "a":{"vinneren":["Spania"], "angrepslaget":["Portugal"], "forsvarslaget":["Equador"], "underdogen":["Colombia"], "afrikaneren":["Marokko"], "vikingen":["1/16-finale"], "maltjuven":["Mbappé","Kane"], "servitoren":["Bruno Fernandes"], "urokraka":["Romero"], "giganten":["Yamal"]}},
+    {"name":"Herman",  "a":{"vinneren":["Spania"], "angrepslaget":["Spania"], "forsvarslaget":["Equador"], "underdogen":["Norge"], "afrikaneren":["Marokko"], "vikingen":["1/4-finale"], "maltjuven":["Mbappé","Kane"], "servitoren":["Bruno Fernandes"], "urokraka":["Caicedo"], "giganten":["Yamal"]}},
+    {"name":"Mathias", "a":{"vinneren":["Spania"], "angrepslaget":["Spania"], "forsvarslaget":["Egypt"], "underdogen":["Marokko"], "afrikaneren":["Marokko"], "vikingen":["1/8-finale"], "maltjuven":["Mbappé","Kane"], "servitoren":["Bruno Fernandes"], "urokraka":["Romero"], "giganten":["Yamal"]}}
+  ]
+}
